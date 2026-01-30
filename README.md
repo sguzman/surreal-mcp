@@ -102,8 +102,13 @@ The server uses environment variables for configuration.
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `SURREAL_URL` | SurrealDB connection URL | `ws://localhost:8000/rpc` |
-| `SURREAL_USER` | Database username | `root` |
-| `SURREAL_PASSWORD` | Database password | `root` |
+
+### Optional Authentication Variables
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `SURREAL_USER` | Optional database username (omit for unauthenticated access) | `root` |
+| `SURREAL_PASSWORD` | Optional database password (omit for unauthenticated access) | `root` |
 
 ### Optional Variables (can be overridden per tool call)
 

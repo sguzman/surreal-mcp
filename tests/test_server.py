@@ -76,8 +76,8 @@ class TestEnvironmentValidation:
 
     def test_connection_env_vars_required(self):
         """Test server exits when connection env vars are missing."""
-        # Connection vars are required at startup
-        connection_vars = ["SURREAL_URL", "SURREAL_USER", "SURREAL_PASSWORD"]
+        # Only URL is required at startup (auth is optional)
+        connection_vars = ["SURREAL_URL"]
 
         # Save original env vars
         original_env = {var: os.environ.get(var) for var in connection_vars}
@@ -118,7 +118,7 @@ class TestEnvironmentValidation:
 
     def test_connection_env_vars_present(self):
         """Test that connection env vars are set in test environment."""
-        connection_vars = ["SURREAL_URL", "SURREAL_USER", "SURREAL_PASSWORD"]
+        connection_vars = ["SURREAL_URL"]
 
         for var in connection_vars:
             assert var in os.environ, f"Missing required connection env var: {var}"

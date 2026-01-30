@@ -24,11 +24,9 @@ from .database import (
 logger.remove()  # Remove default handler
 logger.add(sys.stderr, level="INFO")  # Add stderr handler only
 
-# Connection environment variables (required for pooled connections)
+# Connection environment variables (URL required, auth optional)
 CONNECTION_ENV_VARS = [
     "SURREAL_URL",
-    "SURREAL_USER",
-    "SURREAL_PASSWORD",
 ]
 
 # Database selection environment variables (can be overridden per-tool call)
@@ -42,6 +40,15 @@ for var in CONNECTION_ENV_VARS:
     if not os.environ.get(var):
         logger.error(f"Missing required environment variable: {var}")
         sys.exit(1)
+
+# Warn if auth env vars are partially configured (we'll proceed unauthenticated)
+env_user = os.environ.get("SURREAL_USER", "")
+env_password = os.environ.get("SURREAL_PASSWORD", "")
+if (env_user and not env_password) or (env_password and not env_user):
+    logger.warning(
+        "SURREAL_USER/SURREAL_PASSWORD must be provided together to use authentication. "
+        "Proceeding without authentication."
+    )
 
 # Warn if database selection env vars are not set (they can be provided per-tool call)
 missing_db_vars = [var for var in DATABASE_ENV_VARS if not os.environ.get(var)]

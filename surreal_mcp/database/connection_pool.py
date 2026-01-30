@@ -41,8 +41,8 @@ class PoolConfig:
             connection_timeout=int(os.environ.get("SURREAL_CONNECTION_TIMEOUT", "30")),
             pool_timeout=int(os.environ.get("SURREAL_POOL_TIMEOUT", "10")),
             url=os.environ["SURREAL_URL"],
-            username=os.environ["SURREAL_USER"],
-            password=os.environ["SURREAL_PASSWORD"],
+            username=os.environ.get("SURREAL_USER", ""),
+            password=os.environ.get("SURREAL_PASSWORD", ""),
             namespace=os.environ["SURREAL_NAMESPACE"],
             database=os.environ["SURREAL_DATABASE"],
         )
@@ -76,13 +76,19 @@ class AsyncSurrealConnectionPool:
             connection = AsyncSurreal(self.config.url)
             
             # Set timeout for connection operations
-            await asyncio.wait_for(
-                connection.signin({
-                    "username": self.config.username,
-                    "password": self.config.password,
-                }),
-                timeout=self.config.connection_timeout
-            )
+            if self.config.username and self.config.password:
+                await asyncio.wait_for(
+                    connection.signin({
+                        "username": self.config.username,
+                        "password": self.config.password,
+                    }),
+                    timeout=self.config.connection_timeout
+                )
+            elif self.config.username or self.config.password:
+                logger.warning(
+                    "SURREAL_USER/SURREAL_PASSWORD must be provided together to use authentication. "
+                    "Proceeding without authentication."
+                )
             
             await asyncio.wait_for(
                 connection.use(self.config.namespace, self.config.database),
@@ -304,7 +310,8 @@ async def create_override_connection(
         password: Optional password override (defaults to SURREAL_PASSWORD env var)
 
     Returns:
-        An authenticated AsyncSurreal connection configured for the specified namespace/database
+        An AsyncSurreal connection configured for the specified namespace/database. If
+        credentials are provided, the connection will be authenticated.
     """
     config_url = url or os.environ.get("SURREAL_URL", "")
     config_username = username or os.environ.get("SURREAL_USER", "")
@@ -312,15 +319,17 @@ async def create_override_connection(
 
     if not config_url:
         raise ValueError("SURREAL_URL environment variable is required")
-    if not config_username or not config_password:
-        raise ValueError("SURREAL_USER and SURREAL_PASSWORD environment variables are required")
-
     connection = AsyncSurreal(config_url)
-
-    await connection.signin({
-        "username": config_username,
-        "password": config_password,
-    })
+    if config_username and config_password:
+        await connection.signin({
+            "username": config_username,
+            "password": config_password,
+        })
+    elif config_username or config_password:
+        logger.warning(
+            "SURREAL_USER/SURREAL_PASSWORD must be provided together to use authentication. "
+            "Proceeding without authentication."
+        )
 
     await connection.use(namespace, database)
 
@@ -342,7 +351,7 @@ async def override_db_connection(namespace: str, database: str):
         database: The SurrealDB database to use
 
     Yields:
-        An authenticated AsyncSurreal connection
+        An AsyncSurreal connection (authenticated if credentials are provided)
     """
     connection = await create_override_connection(namespace, database)
 

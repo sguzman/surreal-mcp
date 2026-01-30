@@ -49,7 +49,7 @@ async def db_connection(
         database: Optional database override
 
     Yields:
-        An authenticated AsyncSurreal connection
+        An AsyncSurreal connection (authenticated if credentials are provided)
     """
     if namespace is not None and database is not None:
         # Use override connection for custom namespace/database
