@@ -19,9 +19,9 @@ class TestServerConfiguration:
     def test_tools_registered(self):
         """Test that all tools are registered."""
         expected_tools = [
-            "surrea_query", "surrea_select", "surrea_create", "surrea_update",
-            "surrea_delete", "surrea_merge", "surrea_patch", "surrea_upsert",
-            "surrea_insert", "surrea_relate"
+            "surreal_query", "surreal_select", "surreal_create", "surreal_update",
+            "surreal_delete", "surreal_merge", "surreal_patch", "surreal_upsert",
+            "surreal_insert", "surreal_relate"
         ]
         
         # For FastMCP, tools are registered synchronously even if decorated async
@@ -38,14 +38,14 @@ class TestServerConfiguration:
         tools = mcp._tool_manager._tools
 
         # Test query tool
-        query_tool = tools["surrea_query"]
+        query_tool = tools["surreal_query"]
         params = query_tool.fn.__code__.co_varnames
         assert "query_string" in params
         assert "namespace" in params
         assert "database" in params
 
         # Test select tool
-        select_tool = tools["select"]
+        select_tool = tools["surreal_select"]
         params = select_tool.fn.__code__.co_varnames
         assert "table" in params
         assert "id" in params
@@ -53,7 +53,7 @@ class TestServerConfiguration:
         assert "database" in params
 
         # Test create tool
-        create_tool = tools["create"]
+        create_tool = tools["surreal_create"]
         params = create_tool.fn.__code__.co_varnames
         assert "table" in params
         assert "data" in params
@@ -61,7 +61,7 @@ class TestServerConfiguration:
         assert "database" in params
 
         # Test relate tool
-        relate_tool = tools["relate"]
+        relate_tool = tools["surreal_relate"]
         params = relate_tool.fn.__code__.co_varnames
         assert "from_thing" in params
         assert "relation_name" in params

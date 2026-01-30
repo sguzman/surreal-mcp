@@ -179,7 +179,7 @@ Add to your MCP client settings (e.g., Claude Desktop):
 
 All tools support optional `namespace` and `database` parameters to override the default values from environment variables.
 
-### 1. surrea_query
+### 1. surreal_query
 Execute raw SurrealQL queries for complex operations.
 
 ```surrealql
@@ -189,98 +189,98 @@ SELECT *, ->purchased->product FROM user WHERE age > 25
 
 ```python
 # Query with namespace/database override
-surrea_query("SELECT * FROM user", namespace="production", database="main")
+surreal_query("SELECT * FROM user", namespace="production", database="main")
 ```
 
-### 2. surrea_select
+### 2. surreal_select
 Retrieve all records from a table or a specific record by ID.
 
 ```python
 # Get all users
-surrea_select("user")
+surreal_select("user")
 
 # Get specific user
-surrea_select("user", "john")
+surreal_select("user", "john")
 
 # Select from a different database
-surrea_select("user", namespace="other_ns", database="other_db")
+surreal_select("user", namespace="other_ns", database="other_db")
 ```
 
-### 3. surrea_create
+### 3. surreal_create
 Create a new record with auto-generated ID.
 
 ```python
-surrea_create("user", {
+surreal_create("user", {
     "name": "Alice",
     "email": "alice@example.com",
     "age": 30
 })
 ```
 
-### 4. surrea_update
+### 4. surreal_update
 Replace entire record content (preserves ID and timestamps).
 
 ```python
-surrea_update("user:john", {
+surreal_update("user:john", {
     "name": "John Smith",
     "email": "john.smith@example.com",
     "age": 31
 })
 ```
 
-### 5. surrea_delete
+### 5. surreal_delete
 Permanently remove a record from the database.
 
 ```python
-surrea_delete("user:john")
+surreal_delete("user:john")
 ```
 
-### 6. surrea_merge
+### 6. surreal_merge
 Partially update specific fields without affecting others.
 
 ```python
-surrea_merge("user:john", {
+surreal_merge("user:john", {
     "email": "newemail@example.com",
     "verified": True
 })
 ```
 
-### 7. surrea_patch
+### 7. surreal_patch
 Apply JSON Patch operations (RFC 6902) to records.
 
 ```python
-surrea_patch("user:john", [
+surreal_patch("user:john", [
     {"op": "replace", "path": "/email", "value": "new@example.com"},
     {"op": "add", "path": "/verified", "value": True}
 ])
 ```
 
-### 8. surrea_upsert
+### 8. surreal_upsert
 Create or update a record with specific ID.
 
 ```python
-surrea_upsert("settings:global", {
+surreal_upsert("settings:global", {
     "theme": "dark",
     "language": "en"
 })
 ```
 
-### 9. surrea_insert
+### 9. surreal_insert
 Bulk insert multiple records efficiently.
 
 ```python
-surrea_insert("product", [
+surreal_insert("product", [
     {"name": "Laptop", "price": 999.99},
     {"name": "Mouse", "price": 29.99},
     {"name": "Keyboard", "price": 79.99}
 ])
 ```
 
-### 10. surrea_relate
+### 10. surreal_relate
 Create graph relationships between records.
 
 ```python
-surrea_relate(
+surreal_relate(
     "user:john",           # from
     "purchased",           # relation name
     "product:laptop-123",  # to
@@ -294,48 +294,48 @@ surrea_relate(
 
 ```python
 # Create a user
-user = surrea_create("user", {"name": "Alice", "email": "alice@example.com"})
+user = surreal_create("user", {"name": "Alice", "email": "alice@example.com"})
 
 # Update specific fields
-surrea_merge(user["id"], {"verified": True, "last_login": "2024-01-01"})
+surreal_merge(user["id"], {"verified": True, "last_login": "2024-01-01"})
 
 # Query with conditions
-results = surrea_query("SELECT * FROM user WHERE verified = true ORDER BY created DESC")
+results = surreal_query("SELECT * FROM user WHERE verified = true ORDER BY created DESC")
 
 # Delete when done
-surrea_delete(user["id"])
+surreal_delete(user["id"])
 ```
 
 ### Working with Relationships
 
 ```python
 # Create entities
-user = surrea_create("user", {"name": "John"})
-product = surrea_create("product", {"name": "Laptop", "price": 999})
+user = surreal_create("user", {"name": "John"})
+product = surreal_create("product", {"name": "Laptop", "price": 999})
 
 # Create relationship
-surrea_relate(user["id"], "purchased", product["id"], {
+surreal_relate(user["id"], "purchased", product["id"], {
     "quantity": 1,
     "total": 999,
     "date": "2024-01-15"
 })
 
 # Query relationships
-purchases = surrea_query(f"SELECT * FROM {user['id']}->purchased->product")
+purchases = surreal_query(f"SELECT * FROM {user['id']}->purchased->product")
 ```
 
 ### Bulk Operations
 
 ```python
 # Insert multiple records
-products = surrea_insert("product", [
+products = surreal_insert("product", [
     {"name": "Laptop", "category": "Electronics", "price": 999},
     {"name": "Mouse", "category": "Electronics", "price": 29},
     {"name": "Desk", "category": "Furniture", "price": 299}
 ])
 
 # Bulk update with query
-surrea_query("UPDATE product SET on_sale = true WHERE category = 'Electronics'")
+surreal_query("UPDATE product SET on_sale = true WHERE category = 'Electronics'")
 ```
 
 <<<<<<< HEAD
@@ -347,15 +347,15 @@ You can work with multiple databases in a single session by using the `namespace
 
 ```python
 # Create a record in the production database
-surrea_create("user", {"name": "Alice"}, namespace="prod", database="main")
+surreal_create("user", {"name": "Alice"}, namespace="prod", database="main")
 
 # Query from staging database
-surrea_select("user", namespace="staging", database="main")
+surreal_select("user", namespace="staging", database="main")
 
 # Copy data between databases
-users = surrea_select("user", namespace="staging", database="main")
+users = surreal_select("user", namespace="staging", database="main")
 for user in users["data"]:
-    surrea_create("user", user, namespace="prod", database="main")
+    surreal_create("user", user, namespace="prod", database="main")
 ```
 
 **Behavior Summary:**
