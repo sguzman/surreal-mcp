@@ -19,8 +19,9 @@ class TestServerConfiguration:
     def test_tools_registered(self):
         """Test that all tools are registered."""
         expected_tools = [
-            "query", "select", "create", "update", "delete",
-            "merge", "patch", "upsert", "insert", "relate"
+            "surrea_query", "surrea_select", "surrea_create", "surrea_update",
+            "surrea_delete", "surrea_merge", "surrea_patch", "surrea_upsert",
+            "surrea_insert", "surrea_relate"
         ]
         
         # For FastMCP, tools are registered synchronously even if decorated async
@@ -37,7 +38,7 @@ class TestServerConfiguration:
         tools = mcp._tool_manager._tools
 
         # Test query tool
-        query_tool = tools["query"]
+        query_tool = tools["surrea_query"]
         params = query_tool.fn.__code__.co_varnames
         assert "query_string" in params
         assert "namespace" in params

@@ -101,7 +101,7 @@ def resolve_namespace_database(
 mcp = FastMCP("SurrealDB MCP Server")
 
 
-@mcp.tool()
+@mcp.tool(name="surrea_query")
 async def query(
     queries: List[str],
     namespace: Optional[str] = None,
@@ -143,7 +143,7 @@ async def query(
     }
 
 
-@mcp.tool()
+@mcp.tool(name="surrea_select")
 async def select(
     table: str,
     id: Optional[str] = None,
@@ -193,7 +193,7 @@ async def select(
         raise Exception(f"Failed to select from {table}: {str(e)}")
 
 
-@mcp.tool()
+@mcp.tool(name="surrea_create")
 async def create(
     table: str,
     data: Dict[str, Any],
@@ -241,7 +241,7 @@ async def create(
         raise Exception(f"Failed to create record in {table}: {str(e)}")
 
 
-@mcp.tool()
+@mcp.tool(name="surrea_update")
 async def update(
     thing: str,
     data: Dict[str, Any],
@@ -285,7 +285,7 @@ async def update(
         raise Exception(f"Failed to update {thing}: {str(e)}")
 
 
-@mcp.tool()
+@mcp.tool(name="surrea_delete")
 async def delete(
     thing: str,
     namespace: Optional[str] = None,
@@ -332,7 +332,7 @@ async def delete(
         raise Exception(f"Failed to delete {thing}: {str(e)}")
 
 
-@mcp.tool()
+@mcp.tool(name="surrea_merge")
 async def merge(
     thing: str,
     data: Dict[str, Any],
@@ -384,7 +384,7 @@ async def merge(
         raise Exception(f"Failed to merge data into {thing}: {str(e)}")
 
 
-@mcp.tool()
+@mcp.tool(name="surrea_patch")
 async def patch(
     thing: str,
     patches: List[Dict[str, Any]],
@@ -455,7 +455,7 @@ async def patch(
         raise Exception(f"Failed to patch {thing}: {str(e)}")
 
 
-@mcp.tool()
+@mcp.tool(name="surrea_upsert")
 async def upsert(
     thing: str,
     data: Dict[str, Any],
@@ -511,7 +511,7 @@ async def upsert(
         raise Exception(f"Failed to upsert {thing}: {str(e)}")
 
 
-@mcp.tool()
+@mcp.tool(name="surrea_insert")
 async def insert(
     table: str,
     data: List[Dict[str, Any]],
@@ -561,7 +561,7 @@ async def insert(
         raise Exception(f"Failed to insert records into {table}: {str(e)}")
 
 
-@mcp.tool()
+@mcp.tool(name="surrea_relate")
 async def relate(
     from_thing: str,
     relation_name: str,
